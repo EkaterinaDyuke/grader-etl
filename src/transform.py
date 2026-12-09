@@ -57,7 +57,10 @@ def convert(row):
     if attempt_type == "run":
         if is_correct is not None:
             return None, "у run не должно быть оценки"
-    elif is_correct not in (0, 1):
+    # Проверяем и тип, и значение. `in (0, 1)` сравнивает значения, поэтому 0.0
+    # и 1.0 прошли бы как 0 и 1 (в Python 0.0 == 0). isinstance отсекает float и
+    # строки, но пропускает bool - True и False по контракту API тоже допустимы.
+    elif not isinstance(is_correct, int) or is_correct not in (0, 1):
         return None, f"у submit оценка не 0/1: {is_correct!r}"
 
     # если ключа нет, вернет None, а не выбросит KeyError
